@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!--HEAD-START-->
+<title>Fairy Princess Dress-Up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+/* Layout: a tall storybook stage on the left, a chunky toy-box of big tap targets on the right
+   (stacked on upright screens). One deliberate bright look, no dark variant. */
+:root {
+  --sky: #ffe3f1;          /* page ground: strawberry milk */
+  --box: #fff8fc;          /* toy-box panel */
+  --tile: #ffeaf5;         /* resting tile */
+  --tile-on: #fff3b8;      /* chosen tile: buttery glow */
+  --ring: #ff5fa8;         /* chosen ring / main accent */
+  --plum: #6a2c70;         /* ink for the little text there is */
+  --magic: #8f6bff;        /* surprise button */
+  --shadow: rgba(160, 60, 120, .22);
+  --font: "Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+html { height: 100%; box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+body {
+  height: 100%; margin: 0; box-sizing: border-box; overflow: hidden;
+  background: var(--sky); color: var(--plum); font-family: var(--font);
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+button { font: inherit; color: inherit; border: 0; padding: 0; margin: 0; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 4px solid var(--magic); outline-offset: 2px; }
+svg { display: block; }
+[hidden] { display: none !important; }
+
+.app { height: 100%; container-type: size; display: grid; gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+
+/* ---------- stage ---------- */
+.stage-wrap { position: relative; width: min(66.6cqh, 52cqw); aspect-ratio: 2 / 3;
+  border-radius: 28px; overflow: hidden; background: #bfe9ff;
+  box-shadow: 0 8px 0 var(--shadow), 0 0 0 5px #fff inset; }
+#stage { width: 100%; height: 100%; }
+#doll { transform-box: fill-box; transform-origin: 50% 100%; }
+#doll.hop { animation: hop .45s ease-out; }
+#doll.spin { animation: spin .7s ease-in-out; }
+@keyframes hop { 0% { transform: scale(1) } 35% { transform: scale(1.04, .95) } 65% { transform: scale(.97, 1.05) } 100% { transform: scale(1) } }
+@keyframes spin { 0% { transform: scaleX(1) } 25% { transform: scaleX(-1) } 50% { transform: scaleX(1) } 75% { transform: scaleX(-1) } 100% { transform: scaleX(1) } }
+
+.round { position: absolute; width: 17%; aspect-ratio: 1; min-width: 52px; border-radius: 50%;
+  background: #fff; box-shadow: 0 5px 0 var(--shadow); display: grid; place-items: center; }
+.round svg { width: 64%; height: 64%; }
+.round:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--shadow); }
+#btn-surprise { left: 4%; bottom: 3%; width: 21%; min-width: 60px; background: var(--magic); animation: wiggle 2.6s ease-in-out infinite; }
+#btn-camera { right: 4%; bottom: 3%; }
+#btn-sound { right: 4%; top: 3%; width: 13%; min-width: 44px; }
+@keyframes wiggle { 0%, 80%, 100% { rotate: 0deg } 85% { rotate: -10deg } 90% { rotate: 10deg } 95% { rotate: -6deg } }
+
+.spark { position: absolute; width: 26px; height: 26px; pointer-events: none;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: spark .8s ease-out forwards; }
+@keyframes spark { 0% { transform: scale(0) rotate(0) ; opacity: 1 } 60% { opacity: 1 } 100% { transform: scale(1.6) rotate(120deg) translateY(-30px); opacity: 0 } }
+.flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: flash .45s ease-out forwards; }
+@keyframes flash { from { opacity: .95 } to { opacity: 0 } }
+
+/* ---------- toy box ---------- */
+.panel { height: 100%; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;
+  background: var(--box); border-radius: 28px; padding: 12px; box-shadow: 0 8px 0 var(--shadow); }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tab { height: 62px; border-radius: 18px; background: var(--tile); display: grid; place-items: center; }
+.tab svg { height: 50px; width: 50px; }
+.tab[aria-selected="true"] { background: var(--ring); box-shadow: 0 4px 0 var(--shadow); }
+.items { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 10px; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 4px; }
+.item { aspect-ratio: 1; border-radius: 20px; background: var(--tile); border: 5px solid transparent;
+  display: grid; place-items: center; overflow: hidden; }
+.item svg { width: 88%; height: 88%; }
+.item.on { background: var(--tile-on); border-color: var(--ring); }
+.item:active, .tab:active, .blob:active, .pat:active { transform: scale(.93); }
+.colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.blob { height: 44px; border-radius: 22px; border: 4px solid #fff; box-shadow: 0 0 0 2px #e9c6da; }
+.blob.on { box-shadow: 0 0 0 5px var(--ring); }
+.pats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pat { height: 48px; border-radius: 16px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 0 0 2px #e9c6da; background: var(--tile); }
+.pat svg { width: 100%; height: 100%; }
+.pat.on { box-shadow: 0 0 0 5px var(--ring); }
+
+/* ---------- photo ---------- */
+.photo { position: fixed; inset: 0; z-index: 20; background: rgba(106, 44, 112, .82);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+.photo img { max-height: 72%; max-width: 100%; border-radius: 20px; border: 8px solid #fff;
+  rotate: -2deg; box-shadow: 0 12px 30px rgba(0,0,0,.35);
+  -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.photo p { margin: 0; color: #fff; font-size: 1.15rem; font-weight: 500; text-align: center; text-wrap: balance; }
+.photo button { background: #fff; color: var(--plum); font-weight: 600; font-size: 1.25rem;
+  padding: 12px 34px; border-radius: 999px; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+
+@media (orientation: portrait) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
+  .stage-wrap { width: min(100cqw, 36cqh); }
+  .panel { width: 100%; }
+}
+@media (max-width: 560px), (max-height: 520px) {
+  .panel { padding: 8px; gap: 7px; border-radius: 20px; }
+  .tabs { gap: 5px; } .tab { height: 44px; border-radius: 12px; } .tab svg { width: 36px; height: 36px; }
+  .items { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+  .colors { grid-template-columns: repeat(12, 1fr); gap: 4px; } .blob { height: 30px; border-width: 2px; }
+  .pats { gap: 5px; } .pat { height: 34px; border-width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #doll.hop, #doll.spin, #btn-surprise, .spark { animation: none; }
+  .spark { display: none; }
+}
+</style>
+<!--HEAD-END-->
+</head>
+<body>
+<!--BODY-START-->
+<main class="app">
+  <div class="stage-wrap" id="stage-wrap">
+    <svg id="stage" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fairy princess">
+      <defs id="defs"></defs>
+      <g id="bg"></g>
+      <g id="doll"></g>
+      <g id="stickers"></g>
+    </svg>
+    <button class="round" id="btn-sound" aria-label="Sound on or off"></button>
+    <button class="round" id="btn-surprise" aria-label="Surprise outfit"></button>
+    <button class="round" id="btn-camera" aria-label="Take a picture"></button>
+  </div>
+  <section class="panel" aria-label="Dress-up box">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="items" id="items"></div>
+    <div class="colors" id="colors" aria-label="Colours"></div>
+    <div class="pats" id="pats" aria-label="Patterns"></div>
+  </section>
+</main>
+<div class="photo" id="photo" hidden>
+  <img id="photo-img" alt="Your fairy princess picture">
+  <p>Press and hold the picture to save it.</p>
+  <button id="photo-close">Done</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ============ helpers ============ */
+const shade = (hex, f) => '#' + [1, 3, 5].map(i =>
+  Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, '0')).join('');
+const isLight = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return .3 * r + .59 * g + .11 * b > 205; };
+const accentFor = c => isLight(c) ? '#ff8fd0' : '#ffffff';
+const P = (d, fill, stroke, extra = '') => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const mirror = m => m + `<g transform="translate(400,0) scale(-1,1)">${m}</g>`;
+const starPts = (cx, cy, R, r, n = 5) => Array.from({ length: n * 2 }, (_, i) => {
+  const a = Math.PI * i / n - Math.PI / 2, q = i % 2 ? r : R;
+  return (cx + q * Math.cos(a)).toFixed(1) + ',' + (cy + q * Math.sin(a)).toFixed(1);
+}).join(' ');
+const star = (cx, cy, R, fill, stroke, sw = 3) => `<polygon points="${starPts(cx, cy, R, R * .48)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const heartD = (cx, cy, s) => `M${cx},${cy + 12 * s} C${cx - 20 * s},${cy - 2 * s} ${cx - 10 * s},${cy - 17 * s} ${cx},${cy - 6 * s} C${cx + 10 * s},${cy - 17 * s} ${cx + 20 * s},${cy - 2 * s} ${cx},${cy + 12 * s}Z`;
+const flower = (cx, cy, r, fill, stroke, mid = '#ffd43b') => {
+  let m = '';
+  for (let i = 0; i < 5; i++) { const a = Math.PI * 2 * i / 5 - Math.PI / 2;
+    m += `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${(r * .72).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`; }
+  return m + `<circle cx="${cx}" cy="${cy}" r="${(r * .6).toFixed(1)}" fill="${mid}"/>`;
+};
+const bow = (cx, cy, s, fill, stroke) =>
+  P(`M${cx},${cy} L${cx - 18 * s},${cy - 12 * s} Q${cx - 24 * s},${cy} ${cx - 18 * s},${cy + 12 * s}Z M${cx},${cy} L${cx + 18 * s},${cy - 12 * s} Q${cx + 24 * s},${cy} ${cx + 18 * s},${cy + 12 * s}Z`, fill, stroke) +
+  `<circle cx="${cx}" cy="${cy}" r="${5 * s}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+const NONE = `<circle cx="50" cy="50" r="30" fill="none" stroke="#e7a3c6" stroke-width="9"/><line x1="29" y1="71" x2="71" y2="29" stroke="#e7a3c6" stroke-width="9" stroke-linecap="round"/>`;
+const GOLD = '#ffc93c', GOLD_D = '#d99a00';
+
+/* ============ wardrobe ============ */
+const COLORS = ['#ff5d73', '#ff9a3c', '#ffd43b', '#6bd66b', '#3ccfcf', '#5aa9ff',
+                '#a67bff', '#ff8fd0', '#ffffff', '#f4d27a', '#7a4a2e', '#2b2b3a'];
+const SKINS = ['#ffe3cf', '#f6c9a0', '#d9a074', '#a86d44', '#70452a'];
+const PATTERNS = ['plain', 'dots', 'stripes', 'hearts', 'stars', 'check'];
+
+const sash = (a, d) => `<rect x="161" y="293" width="78" height="14" rx="7" fill="${a}" stroke="${d}" stroke-width="2.5"/>`;
+const BODICE = 'M168,226 Q200,244 232,226 L238,300 L162,300 Z';
+const DRESSES = [
+  (f, d, a) => P('M168,226 Q200,244 232,226 L240,300 L292,438 Q200,470 108,438 L160,300 Z', f, d) + sash(a, d),
+  (f, d, a) => P('M168,226 Q200,244 232,226 L238,300 Q335,380 322,488 Q200,516 78,488 Q65,380 162,300 Z', f, d) + sash(a, d) +
+    `<path d="M92,470 Q200,496 308,470" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round" opacity=".85"/>`,
+  (f, d, a) => P('M162,298 Q88,326 84,382 q14.5,16 29,0 q14.5,16 29,0 q14.5,16 29,0 q14.5,16 29,0 q14.5,16 29,0 q14.5,16 29,0 q14.5,16 29,0 q14.5,16 29,0 Q312,326 238,298 Z', f, d) +
+    P(BODICE, f, d) + sash(a, d),
+  (f, d, a) => P('M168,226 Q200,244 232,226 L238,300 L302,398 L266,390 L252,442 L226,402 L200,458 L174,402 L148,442 L134,390 L98,398 L162,300 Z', f, d) + sash(a, d),
+  (f, d, a) => P('M108,402 L292,402 L312,476 Q200,496 88,476 Z', f, d) + P('M134,345 L266,345 L288,412 Q200,428 112,412 Z', f, d) +
+    P('M168,226 Q200,244 232,226 L238,300 L262,355 Q200,370 138,355 L162,300 Z', f, d) + sash(a, d),
+];
+
+const fringe = (h, d) => P('M137,150 C130,60 270,60 263,150 Q252,112 206,108 Q160,112 137,150 Z', h, d);
+const HAIRS = [ /* [back, front] */
+  [(h, d) => P('M131,150 C131,52 269,52 269,150 L284,312 Q200,338 116,312 Z', h, d), fringe],
+  [(h, d, a) => `<circle cx="200" cy="146" r="69" fill="${h}" stroke="${d}" stroke-width="3"/>` +
+    mirror(`<ellipse cx="112" cy="205" rx="25" ry="50" transform="rotate(14 112 205)" fill="${h}" stroke="${d}" stroke-width="3"/><circle cx="130" cy="156" r="10" fill="${a}" stroke="${d}" stroke-width="2.5"/>`), fringe],
+  [(h, d) => `<circle cx="200" cy="70" r="31" fill="${h}" stroke="${d}" stroke-width="3"/><circle cx="200" cy="146" r="69" fill="${h}" stroke="${d}" stroke-width="3"/>`, fringe],
+  [(h, d) => { let m = ''; for (let a = -205; a <= 25; a += 23) { const r = a * Math.PI / 180;
+      m += `<circle cx="${(200 + 70 * Math.cos(r)).toFixed(1)}" cy="${(150 + 70 * Math.sin(r)).toFixed(1)}" r="27" fill="${h}" stroke="${d}" stroke-width="3"/>`; }
+      return m + `<circle cx="200" cy="146" r="70" fill="${h}"/>`; },
+   (h, d) => fringe(h, d) + [158, 186, 214, 242].map(x => `<circle cx="${x}" cy="108" r="15" fill="${h}"/>`).join('')],
+  [(h, d) => P('M132,150 C132,52 268,52 268,150 L272,216 Q252,232 240,206 L160,206 Q148,232 128,216 Z', h, d), fringe],
+];
+
+const CROWNS = [
+  null,
+  (c, d, a) => P('M160,106 L168,82 L184,97 L200,66 L216,97 L232,82 L240,106 Q200,93 160,106 Z', c, d) +
+    `<circle cx="200" cy="86" r="6" fill="${a}" stroke="${d}" stroke-width="2"/><circle cx="170" cy="96" r="3.5" fill="${a}"/><circle cx="230" cy="96" r="3.5" fill="${a}"/>`,
+  (c, d, a) => P('M164,102 L158,54 L182,78 L200,44 L218,78 L242,54 L236,102 Q200,90 164,102 Z', c, d) +
+    [[158, 54], [200, 44], [242, 54]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${a}" stroke="${d}" stroke-width="2"/>`).join('') +
+    `<path d="M168,92 Q200,80 232,92" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round"/>`,
+  (c, d) => [[148, 116], [170, 96], [200, 88], [230, 96], [252, 116]].map(([x, y]) => flower(x, y, 9, c, d)).join(''),
+  (c, d) => bow(238, 100, 1.5, c, d),
+  (c, d, a) => `<path d="M140,128 Q200,62 260,128" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>` + star(200, 82, 20, c, d) + `<circle cx="200" cy="82" r="5" fill="${a}"/>`,
+  (c, d, a) => `<path d="M222,22 Q270,60 262,130" fill="none" stroke="${a}" stroke-width="10" stroke-linecap="round" opacity=".75"/>` +
+    P('M168,100 L222,8 L236,104 Q200,90 168,100 Z', c, d) + `<path d="M172,96 Q202,84 234,98" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round"/>`,
+];
+
+const wingShine = `<circle cx="96" cy="222" r="9" fill="#fff" opacity=".6"/><circle cx="122" cy="322" r="6" fill="#fff" opacity=".6"/>`;
+const WINGS = [
+  null,
+  (f, d) => mirror(P('M196,262 C120,140 30,176 66,262 C78,292 150,292 196,268 Z', f, d) + P('M196,270 C128,282 76,322 108,362 C140,388 186,322 196,278 Z', f, d) + wingShine),
+  (f, d) => mirror(P('M196,258 Q104,130 44,146 Q70,252 196,268 Z', f, d) + P('M196,270 Q108,300 76,388 Q164,352 196,278 Z', f, d) + wingShine),
+  (f, d) => mirror(P('M196,254 C150,150 52,160 54,238 q8,22 24,10 q0,26 24,18 q2,26 28,18 q6,24 30,12 Q186,292 196,274 Z', f, d) + wingShine),
+];
+
+const stick = `<line x1="266" y1="350" x2="304" y2="244" stroke="${GOLD}" stroke-width="7" stroke-linecap="round"/>`;
+const twinkle = `<circle cx="334" cy="212" r="4" fill="#fff"/><circle cx="282" cy="206" r="3" fill="#fff"/><circle cx="330" cy="258" r="3" fill="#fff"/>`;
+const WANDS = [
+  null,
+  (c, d) => stick + star(306, 234, 26, c, d) + twinkle,
+  (c, d) => stick + P(heartD(306, 234, 1.5), c, d) + twinkle,
+  (c, d) => stick + flower(306, 234, 14, c, d) + twinkle,
+];
+
+const chain = `<path d="M178,224 Q200,262 222,224" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>`;
+const NECKS = [
+  null,
+  (c, d) => { let m = ''; for (let i = 0; i <= 6; i++) { const t = i / 6, u = 1 - t;
+      m += `<circle cx="${(u * u * 178 + 2 * u * t * 200 + t * t * 222).toFixed(1)}" cy="${(u * u * 224 + 2 * u * t * 264 + t * t * 224).toFixed(1)}" r="5" fill="${c}" stroke="${d}" stroke-width="2"/>`; }
+      return m; },
+  (c, d) => chain + P(heartD(200, 248, .7), c, d, 'stroke-width="2.5"'),
+  (c, d) => chain + star(200, 248, 11, c, d, 2.5),
+];
+
+const SHOES = [
+  (c, d) => mirror(`<ellipse cx="179" cy="512" rx="21" ry="11" fill="${c}" stroke="${d}" stroke-width="3"/>`),
+  (c, d) => mirror(P('M172,466 L196,466 L196,506 Q197,523 178,523 L162,523 Q152,522 156,511 Q160,503 172,502 Z', c, d)),
+  (c, d, a) => mirror(`<ellipse cx="179" cy="512" rx="21" ry="11" fill="${c}" stroke="${d}" stroke-width="3"/>` + bow(174, 504, .5, a, d)),
+];
+
+/* stickers are drawn around 0,0 */
+const STICKERS = [
+  c => star(0, 0, 16, c, '#fff', 2.5),
+  c => P(heartD(0, 1, .95), c, '#fff', 'stroke-width="2.5"'),
+  c => flower(0, 0, 8.5, c, '#fff'),
+  c => `<ellipse cx="-8" cy="-5" rx="8" ry="10" fill="${c}" stroke="#fff" stroke-width="2"/><ellipse cx="8" cy="-5" rx="8" ry="10" fill="${c}" stroke="#fff" stroke-width="2"/><ellipse cx="-6" cy="8" rx="6" ry="7" fill="${c}" stroke="#fff" stroke-width="2"/><ellipse cx="6" cy="8" rx="6" ry="7" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="-2" y="-11" width="4" height="24" rx="2" fill="#6a2c70"/>`,
+  c => bow(0, 0, .75, c, '#fff'),
+  c => `<path d="M-13,-8 A13,13 0 1 0 10,12 A16,16 0 0 1 -13,-8Z" transform="rotate(-25)" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`,
+  c => `<polygon points="0,-16 13,-4 0,16 -13,-4" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><polyline points="-13,-4 13,-4" stroke="#fff" stroke-width="2" opacity=".8"/>`,
+  () => ['#ff5d73', '#ffd43b', '#6bd66b', '#5aa9ff'].map((c, i) => `<path d="M${-15 + i * 3.6},9 A${15 - i * 3.6},${15 - i * 3.6} 0 0 1 ${15 - i * 3.6},9" fill="none" stroke="${c}" stroke-width="3.8"/>`).join('') +
+    `<circle cx="-13" cy="10" r="5" fill="#fff"/><circle cx="13" cy="10" r="5" fill="#fff"/>`,
+];
+const ERASER = `<g transform="rotate(-35 50 50)"><rect x="22" y="34" width="56" height="32" rx="8" fill="#ff8fd0" stroke="#c2569a" stroke-width="4"/><rect x="22" y="34" width="22" height="32" rx="8" fill="#fff" stroke="#c2569a" stroke-width="4"/></g>`;
+
+const cloud = (x, y, s, f = '#fff') => `<g fill="${f}"><circle cx="${x}" cy="${y}" r="${18 * s}"/><circle cx="${x + 22 * s}" cy="${y - 8 * s}" r="${22 * s}"/><circle cx="${x + 46 * s}" cy="${y}" r="${18 * s}"/><rect x="${x}" y="${y}" width="${46 * s}" height="${18 * s}" rx="${9 * s}"/></g>`;
+const BGS = [
+  () => `<rect width="400" height="600" fill="#bfe9ff"/><circle cx="330" cy="80" r="42" fill="#ffe066"/>` + cloud(40, 110, 1) + cloud(230, 170, .7) +
+    `<ellipse cx="80" cy="560" rx="260" ry="120" fill="#9be08a"/><ellipse cx="340" cy="590" rx="240" ry="120" fill="#7fd67a"/>` +
+    [[40, 520], [95, 560], [330, 540], [370, 500], [300, 575], [20, 578]].map(([x, y], i) => flower(x, y, 7, ['#ff8fd0', '#fff', '#ffd43b'][i % 3], 'none', '#ff9a3c')).join(''),
+  () => `<rect width="400" height="600" fill="#ffd9ec"/>` + cloud(20, 90, .9) + cloud(290, 60, .8) +
+    `<g fill="#cbb2f5"><rect x="70" y="230" width="260" height="290"/><rect x="40" y="170" width="70" height="350"/><rect x="290" y="170" width="70" height="350"/><rect x="165" y="130" width="70" height="200"/></g>` +
+    `<g fill="#ff8fd0"><polygon points="30,172 75,90 120,172"/><polygon points="280,172 325,90 370,172"/><polygon points="155,132 200,48 245,132"/></g>` +
+    `<path d="M165,520 L165,440 Q200,390 235,440 L235,520Z" fill="#8f6bff"/><g fill="#fff3b8"><rect x="62" y="210" width="26" height="40" rx="13"/><rect x="312" y="210" width="26" height="40" rx="13"/><rect x="187" y="170" width="26" height="40" rx="13"/></g>` +
+    `<rect y="500" width="400" height="100" fill="#9be08a"/>`,
+  () => `<rect width="400" height="600" fill="#bdeeff"/><circle cx="70" cy="80" r="42" fill="#ffe066"/>` + cloud(240, 90, .9) +
+    `<rect y="320" width="400" height="170" fill="#5cc8e8"/><path d="M0,345 q25,-14 50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>` +
+    `<path d="M0,470 Q200,430 400,470 L400,600 L0,600Z" fill="#ffe2a8"/>` + star(60, 545, 18, '#ff9a3c', '#e07a1a', 2) +
+    `<circle cx="345" cy="540" r="16" fill="#ff8fd0"/><path d="M329,540 a16,16 0 0 1 32,0" fill="#fff"/>`,
+  () => `<rect width="400" height="600" fill="#2b2a6b"/><circle cx="320" cy="90" r="40" fill="#fff3b8"/><circle cx="302" cy="80" r="36" fill="#2b2a6b"/>` +
+    [[40, 60], [120, 120], [200, 50], [70, 220], [350, 230], [260, 170], [30, 380], [370, 400], [150, 30], [330, 330]].map(([x, y], i) => star(x, y, 7 + i % 3 * 3, '#fff3b8', 'none', 0)).join('') +
+    `<ellipse cx="200" cy="600" rx="330" ry="110" fill="#4a3f9f"/>`,
+  () => `<rect width="400" height="600" fill="#cfefff"/>` +
+    ['#ff5d73', '#ff9a3c', '#ffd43b', '#6bd66b', '#5aa9ff', '#a67bff'].map((c, i) => `<circle cx="200" cy="520" r="${330 - i * 22}" fill="none" stroke="${c}" stroke-width="23"/>`).join('') +
+    `<circle cx="200" cy="520" r="197" fill="#cfefff"/><rect y="500" width="400" height="100" fill="#b8f0d0"/>` + cloud(-10, 500, 1.6) + cloud(310, 500, 1.6) + cloud(250, 70, .7),
+];
+
+const body = (s, sd) =>
+  `<g stroke="${s}" stroke-width="20" stroke-linecap="round"><line x1="186" y1="330" x2="184" y2="505"/><line x1="214" y1="330" x2="216" y2="505"/></g>` +
+  `<g stroke="${s}" stroke-width="18" stroke-linecap="round"><line x1="173" y1="237" x2="130" y2="322"/><line x1="227" y1="237" x2="270" y2="322"/></g>` +
+  `<circle cx="128" cy="328" r="11" fill="${s}"/><circle cx="272" cy="328" r="11" fill="${s}"/>` +
+  `<rect x="191" y="198" width="18" height="34" fill="${sd}"/><path d="M170,226 L230,226 L236,345 L164,345 Z" fill="${s}"/><rect x="164" y="312" width="72" height="36" rx="10" fill="#fff"/>`;
+const head = (s, sd) => `<circle cx="139" cy="156" r="10" fill="${s}"/><circle cx="261" cy="156" r="10" fill="${s}"/><circle cx="200" cy="150" r="62" fill="${s}"/>`;
+const face = () => `<circle cx="160" cy="176" r="11" fill="#ff8fa8" opacity=".5"/><circle cx="240" cy="176" r="11" fill="#ff8fa8" opacity=".5"/>` +
+  `<ellipse cx="177" cy="158" rx="7.5" ry="10" fill="#3a2440"/><ellipse cx="223" cy="158" rx="7.5" ry="10" fill="#3a2440"/><circle cx="180" cy="154" r="3" fill="#fff"/><circle cx="226" cy="154" r="3" fill="#fff"/>` +
+  `<path d="M186,180 Q200,194 214,180" fill="none" stroke="#c2456b" stroke-width="4" stroke-linecap="round"/>`;
+
+/* ============ categories ============ */
+const CATS = [
+  { id: 'dress',  n: DRESSES.length, color: true, pattern: true, box: '60 212 280 312' },
+  { id: 'hair',   n: HAIRS.length,   color: true, box: '85 30 230 310' },
+  { id: 'crown',  n: CROWNS.length,  color: true, box: '132 2 136 136' },
+  { id: 'wings',  n: WINGS.length,   color: true, pattern: true, box: '30 110 340 300' },
+  { id: 'wand',   n: WANDS.length,   color: true, box: '240 196 130 166' },
+  { id: 'neck',   n: NECKS.length,   color: true, box: '168 214 64 54' },
+  { id: 'shoes',  n: SHOES.length,   color: true, box: '146 456 108 78' },
+  { id: 'sticker', n: STICKERS.length + 1, color: true, box: '-20 -20 40 40' },
+  { id: 'bg',     n: BGS.length,     box: '0 100 400 400' },
+  { id: 'skin',   n: SKINS.length,   box: '120 72 160 160' },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+
+/* ============ state ============ */
+const fresh = () => ({
+  tab: 'dress',
+  sel: { dress: 1, hair: 0, crown: 1, wings: 1, wand: 1, neck: 0, shoes: 0, sticker: 0, bg: 0, skin: 1 },
+  col: { dress: '#ff8fd0', hair: '#7a4a2e', crown: '#ffd43b', wings: '#a67bff', wand: '#ffd43b', neck: '#ff5d73', shoes: '#ff5d73', sticker: '#ffd43b' },
+  pat: { dress: 'hearts', wings: 'plain' },
+  stickers: [], mute: false,
+});
+let S = fresh();
+try {
+  const saved = JSON.parse(localStorage.getItem('fairy-dress-up') || 'null');
+  if (saved && saved.sel && saved.col && saved.pat) {
+    S = { ...S, ...saved, sel: { ...S.sel, ...saved.sel }, col: { ...S.col, ...saved.col }, pat: { ...S.pat, ...saved.pat } };
+    CATS.forEach(c => { if (!(S.sel[c.id] >= 0 && S.sel[c.id] < c.n)) S.sel[c.id] = 0; });
+    if (!CAT[S.tab]) S.tab = 'dress';
+    if (!Array.isArray(S.stickers)) S.stickers = [];
+  }
+} catch (e) { /* storage unavailable: start fresh */ }
+const save = () => { try { localStorage.setItem('fairy-dress-up', JSON.stringify(S)); } catch (e) {} };
+
+/* ============ drawing ============ */
+const patternMarkup = (type, base, id) => {
+  const a = accentFor(base), o = isLight(base) ? 1 : .8;
+  const bgr = (w, h) => `<rect width="${w}" height="${h}" fill="${base}"/>`;
+  const wrap = (w, h, inner) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${bgr(w, h)}<g fill="${a}" opacity="${o}">${inner}</g></pattern>`;
+  switch (type) {
+    case 'dots': return wrap(30, 30, `<circle cx="8" cy="8" r="5"/><circle cx="23" cy="23" r="5"/>`);
+    case 'stripes': return wrap(26, 26, `<rect width="13" height="26"/>`);
+    case 'hearts': return wrap(36, 36, `<path d="${heartD(9, 9, .45)}"/><path d="${heartD(27, 27, .45)}"/>`);
+    case 'stars': return wrap(38, 38, `<polygon points="${starPts(10, 10, 8, 3.8)}"/><polygon points="${starPts(29, 29, 8, 3.8)}"/>`);
+    case 'check': return wrap(32, 32, `<rect width="16" height="16"/><rect x="16" y="16" width="16" height="16"/>`);
+    default: return '';
+  }
+};
+const fillOf = cat => (CAT[cat].pattern && S.pat[cat] !== 'plain') ? `url(#pat-${cat})` : S.col[cat];
+
+/* markup for one item of a category (used for both the doll and the thumbnails) */
+function itemMarkup(cat, i, thumb) {
+  const c = S.col[cat], d = c ? shade(c, .72) : '', a = c ? accentFor(c) : '';
+  const skin = SKINS[S.sel.skin], skinD = shade(skin, .9);
+  switch (cat) {
+    case 'dress': return DRESSES[i](fillOf('dress'), d, a);
+    case 'hair': return thumb
+      ? HAIRS[i][0](c, d, a) + head(skin, skinD) + face() + HAIRS[i][1](c, d, a)
+      : null;
+    case 'crown': return CROWNS[i] ? (thumb ? `<path d="M140,138 C140,80 260,80 260,138Z" fill="${S.col.hair}"/>` : '') + CROWNS[i](c, d, isLight(c) ? '#ff5fa8' : '#fff') : null;
+    case 'wings': return WINGS[i] ? `<g opacity=".92">${WINGS[i](fillOf('wings'), d)}</g>` : null;
+    case 'wand': return WANDS[i] ? WANDS[i](c, d) : null;
+    case 'neck': return NECKS[i] ? NECKS[i](c, d) : null;
+    case 'shoes': return SHOES[i](c, d, a);
+    case 'sticker': return i < STICKERS.length ? STICKERS[i](c) : null;
+    case 'bg': return BGS[i]();
+    case 'skin': return head(SKINS[i], shade(SKINS[i], .9)) + face();
+  }
+}
+
+function drawDoll() {
+  const skin = SKINS[S.sel.skin], skinD = shade(skin, .9);
+  const h = S.col.hair, hd = shade(h, .72), ha = accentFor(h);
+  $('defs').innerHTML = ['dress', 'wings'].map(k => patternMarkup(S.pat[k], S.col[k], 'pat-' + k)).join('');
+  $('bg').innerHTML = BGS[S.sel.bg]();
+  $('doll').innerHTML =
+    `<ellipse cx="200" cy="524" rx="92" ry="12" fill="#000" opacity=".12"/>` +
+    (itemMarkup('wings', S.sel.wings) || '') +
+    HAIRS[S.sel.hair][0](h, hd, ha) +
+    body(skin, skinD) +
+    itemMarkup('shoes', S.sel.shoes) +
+    itemMarkup('dress', S.sel.dress) +
+    (itemMarkup('neck', S.sel.neck) || '') +
+    head(skin, skinD) + face() +
+    HAIRS[S.sel.hair][1](h, hd, ha) +
+    (itemMarkup('crown', S.sel.crown) || '') +
+    (itemMarkup('wand', S.sel.wand) || '');
+  drawStickers();
+}
+function drawStickers() {
+  $('stickers').innerHTML = S.stickers.map(s =>
+    `<g transform="translate(${s.x},${s.y}) rotate(${s.r}) scale(1.5)">${STICKERS[s.t](s.c)}</g>`).join('');
+}
+
+const svg = (box, inner) => `<svg viewBox="${box}" aria-hidden="true">${inner}</svg>`;
+const TAB_LABEL = { dress: 'Dresses', hair: 'Hair', crown: 'Crowns and hats', wings: 'Wings', wand: 'Wands', neck: 'Necklaces', shoes: 'Shoes', sticker: 'Stickers', bg: 'Places', skin: 'Skin' };
+const TAB_ICON = { dress: 0, hair: 1, crown: 2, wings: 1, wand: 1, neck: 2, shoes: 2, sticker: 0, bg: 4, skin: null };
+
+function drawTabs() {
+  $('tabs').innerHTML = CATS.map(c => {
+    const i = TAB_ICON[c.id] === null ? S.sel.skin : TAB_ICON[c.id];
+    return `<button class="tab" role="tab" data-tab="${c.id}" aria-label="${TAB_LABEL[c.id]}" aria-selected="${S.tab === c.id}">${svg(c.box, itemMarkup(c.id, i, true))}</button>`;
+  }).join('');
+}
+function drawPanel() {
+  const c = CAT[S.tab];
+  let html = '';
+  for (let i = 0; i < c.n; i++) {
+    const m = itemMarkup(c.id, i, true);
+    const inner = m ? svg(c.box, m) : svg('0 0 100 100', c.id === 'sticker' ? ERASER : NONE);
+    const on = c.id !== 'sticker' ? S.sel[c.id] === i : (i < STICKERS.length && S.sel.sticker === i);
+    html += `<button class="item${on ? ' on' : ''}" data-item="${i}" aria-label="${TAB_LABEL[c.id]} ${i + 1}">${inner}</button>`;
+  }
+  $('items').innerHTML = html;
+  $('colors').hidden = !c.color;
+  $('colors').innerHTML = c.color ? COLORS.map(col =>
+    `<button class="blob${S.col[c.id] === col ? ' on' : ''}" data-color="${col}" style="background:${col}" aria-label="Colour"></button>`).join('') : '';
+  $('pats').hidden = !c.pattern;
+  $('pats').innerHTML = c.pattern ? PATTERNS.map(p => {
+    const base = S.col[c.id];
+    const inner = p === 'plain' ? `<rect width="90" height="50" fill="${base}"/>`
+      : `<defs>${patternMarkup(p, base, 'sw-' + p)}</defs><rect width="90" height="50" fill="url(#sw-${p})"/>`;
+    return `<button class="pat${S.pat[c.id] === p ? ' on' : ''}" data-pat="${p}" aria-label="Pattern ${p}"><svg viewBox="0 0 90 50" preserveAspectRatio="xMidYMid slice">${inner}</svg></button>`;
+  }).join('') : '';
+}
+function redraw(anim) {
+  drawDoll(); drawTabs(); drawPanel(); save();
+  if (anim) animate(anim);
+}
+function animate(cls) {
+  const d = $('doll'); d.classList.remove('hop', 'spin'); void d.getBoundingClientRect(); d.classList.add(cls);
+}
+
+/* ============ sound ============ */
+let ac = null;
+function tone(freq, at, dur, type = 'sine', vol = .16, slideTo) {
+  if (S.mute) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+  } catch (e) { /* no audio: play silently */ }
+}
+const SFX = {
+  pop: i => tone(480 + (i % 8) * 55, 0, .1, 'sine', .2, 900 + (i % 8) * 55),
+  tab: () => tone(660, 0, .07, 'triangle', .12, 520),
+  stamp: () => { tone(320, 0, .12, 'triangle', .22, 170); tone(1400, .02, .06, 'sine', .06); },
+  sweep: () => tone(500, 0, .25, 'sine', .14, 160),
+  magic: () => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * .075, .28, 'triangle', .12)),
+  click: () => { tone(1500, 0, .03, 'square', .06); tone(900, .07, .05, 'square', .06); },
+};
+
+/* ============ sparkles ============ */
+function sparkle(n, x, y) {
+  const wrap = $('stage-wrap'), w = wrap.clientWidth, h = wrap.clientHeight;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div'); s.className = 'spark';
+    const px = x == null ? Math.random() * w : x + (Math.random() - .5) * 90;
+    const py = y == null ? Math.random() * h * .85 : y + (Math.random() - .5) * 90;
+    s.style.left = (px - 13) + 'px'; s.style.top = (py - 13) + 'px';
+    s.style.background = ['#fff', '#ffd43b', '#ff8fd0', '#a67bff'][i % 4];
+    s.style.animationDelay = (Math.random() * .25) + 's';
+    wrap.appendChild(s); setTimeout(() => s.remove(), 1200);
+  }
+}
+
+/* ============ actions ============ */
+const rnd = n => Math.floor(Math.random() * n);
+function addSticker(x, y) {
+  S.stickers.push({ t: S.sel.sticker, x: Math.round(x), y: Math.round(y), r: rnd(50) - 25, c: S.col.sticker });
+  if (S.stickers.length > 60) S.stickers.shift();
+  drawStickers(); save(); SFX.stamp();
+}
+
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  S.tab = b.dataset.tab; SFX.tab(); drawTabs(); drawPanel(); save();
+});
+$('items').addEventListener('click', e => {
+  const b = e.target.closest('[data-item]'); if (!b) return;
+  const i = +b.dataset.item;
+  if (S.tab === 'sticker') {
+    if (i >= STICKERS.length) { S.stickers = []; SFX.sweep(); redraw(); return; }
+    S.sel.sticker = i; drawPanel();
+    addSticker(140 + rnd(120), 320 + rnd(110));           // lands on the skirt
+    return;
+  }
+  S.sel[S.tab] = i; SFX.pop(i);
+  redraw(S.tab === 'bg' ? null : 'hop');
+  if (S.tab !== 'bg' && S.tab !== 'skin') sparkle(4);
+});
+$('colors').addEventListener('click', e => {
+  const b = e.target.closest('[data-color]'); if (!b) return;
+  S.col[S.tab] = b.dataset.color; SFX.pop(COLORS.indexOf(b.dataset.color));
+  redraw(S.tab === 'sticker' ? null : 'hop');
+});
+$('pats').addEventListener('click', e => {
+  const b = e.target.closest('[data-pat]'); if (!b) return;
+  S.pat[S.tab] = b.dataset.pat; SFX.pop(PATTERNS.indexOf(b.dataset.pat)); redraw('hop');
+});
+
+/* tap the picture: stamp a sticker (sticker drawer open) or make her dance */
+$('stage').addEventListener('pointerdown', e => {
+  const st = $('stage'), r = st.getBoundingClientRect();
+  if (S.tab === 'sticker') {
+    addSticker((e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 600);
+  } else {
+    animate('spin'); SFX.magic();
+    const w = $('stage-wrap').getBoundingClientRect(); sparkle(6, e.clientX - w.left, e.clientY - w.top);
+  }
+});
+
+$('btn-surprise').addEventListener('click', () => {
+  ['dress', 'hair', 'wings', 'shoes', 'bg'].forEach(k => S.sel[k] = rnd(CAT[k].n));
+  S.sel.crown = 1 + rnd(CROWNS.length - 1); S.sel.wand = 1 + rnd(WANDS.length - 1);
+  S.sel.neck = rnd(NECKS.length); if (S.sel.wings === 0 && Math.random() < .7) S.sel.wings = 1 + rnd(WINGS.length - 1);
+  const bright = COLORS.slice(0, 10);
+  ['dress', 'crown', 'wings', 'wand', 'neck', 'shoes'].forEach(k => S.col[k] = bright[rnd(bright.length)]);
+  S.pat.dress = PATTERNS[rnd(PATTERNS.length)]; S.pat.wings = PATTERNS[rnd(PATTERNS.length)];
+  S.stickers = [];
+  SFX.magic(); redraw('spin'); sparkle(16);
+});
+
+$('btn-sound').addEventListener('click', () => { S.mute = !S.mute; drawSound(); save(); SFX.tab(); });
+function drawSound() {
+  $('btn-sound').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8,18 h8 l10,-9 v30 l-10,-9 h-8z" fill="#6a2c70"/>` +
+    (S.mute ? `<path d="M32,18 l10,12 M42,18 l-10,12" stroke="#ff5d73" stroke-width="4" stroke-linecap="round"/>`
+            : `<path d="M31,17 q6,7 0,14 M36,12 q10,12 0,24" fill="none" stroke="#6a2c70" stroke-width="3.5" stroke-linecap="round"/>`) + `</svg>`;
+  $('btn-sound').setAttribute('aria-pressed', String(!S.mute));
+}
+
+$('btn-camera').addEventListener('click', () => {
+  SFX.click();
+  const fl = document.createElement('div'); fl.className = 'flash'; $('stage-wrap').appendChild(fl); setTimeout(() => fl.remove(), 500);
+  const clone = $('stage').cloneNode(true);
+  clone.querySelector('#doll').removeAttribute('class');
+  clone.setAttribute('width', 800); clone.setAttribute('height', 1200);
+  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  const show = url => { $('photo-img').src = url; $('photo').hidden = false; };
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = 800; cv.height = 1200;
+      cv.getContext('2d').drawImage(img, 0, 0, 800, 1200);
+      show(cv.toDataURL('image/png'));
+    } catch (e) { show(src); }
+  };
+  img.onerror = () => show(src);
+  img.src = src;
+});
+$('photo-close').addEventListener('click', () => { $('photo').hidden = true; });
+
+/* stop pinch-zoom and the long-press menu from getting in a small child's way */
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('contextmenu', e => { if (!e.target.closest('.photo')) e.preventDefault(); });
+
+$('btn-surprise').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${star(20, 26, 17, '#ffd43b', '#fff', 2.5)}${star(38, 11, 8, '#fff', 'none', 0)}${star(39, 37, 6, '#fff', 'none', 0)}</svg>`;
+$('btn-camera').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="13" width="40" height="28" rx="7" fill="#ff5fa8"/><rect x="16" y="7" width="16" height="10" rx="4" fill="#ff5fa8"/><circle cx="24" cy="27" r="10" fill="#fff"/><circle cx="24" cy="27" r="6" fill="#6a2c70"/></svg>`;
+drawSound();
+redraw();
+})();
+</script>
+<!--BODY-END-->
+</body>
+</html>
